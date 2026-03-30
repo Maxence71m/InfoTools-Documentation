@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InfoTools - Portfolio E6 | Maxence Pereira</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">🚀 InfoTools</div>
+            <ul class="nav-links">
+                <li><a href="#architecture">Architecture</a></li>
+                <li><a href="#securite">Cybersécurité</a></li>
+                <li><a href="#integrite">Intégrité SQL</a></li>
+                <li><a href="#interface">Interface & Stats</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="container">
+            <div class="badge">Dossier de réalisation E6</div>
+            <h1>SlamDunkApp <span class="highlight-cyan">InfoTools</span></h1>
+            <h2>Solution CRM & ERP développée en C# WPF</h2>
+            <p class="hero-desc">
+                Une application lourde centralisant la gestion du parc clients, le suivi des rendez-vous commerciaux, 
+                la gestion des stocks produits et la facturation sécurisée. Un projet pensé pour l'optimisation métier et la traçabilité des données.
+            </p>
+            <div class="hero-tags">
+                <span class="tag">C# .NET</span>
+                <span class="tag">WPF XAML</span>
+                <span class="tag">MySQL</span>
+                <span class="tag">LiveCharts</span>
+                <span class="tag">iTextSharp</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        
+        <section id="architecture" class="section">
+            <div class="section-header">
+                <h2>1. Optimisation du Patrimoine <span class="highlight-yellow">(Principe DRY)</span></h2>
+            </div>
+            <div class="grid-2-cols">
+                <div class="content-box">
+                    <p>Pour garantir une base de données performante et éviter la duplication de code (<strong>Principe DRY - Don't Repeat Yourself</strong>), l'architecture de données a été optimisée par rapport à un modèle classique.</p>
+                    <p>Plutôt que de maintenir deux tables et deux interfaces distinctes pour les Clients et les Prospects, le système fusionne ces entités dans une seule table SQL avec un champ dynamique <code>Statut</code>.</p>
+                    <ul>
+                        <li>✅ <strong>Évite la redondance :</strong> Un seul CRUD (Create, Read, Update, Delete) gère tous les contacts de l'entreprise.</li>
+                        <li>✅ <strong>Logique Métier :</strong> Le passage d'un prospect à un client facturable se fait par une simple mise à jour d'état, sans migration de données entre tables.</li>
+                        <li>✅ <strong>Filtrage optimisé :</strong> Lors de la facturation, une requête SQL ciblée (<code>WHERE Statut = 'Client'</code>) empêche stricement la facturation d'un simple prospect.</li>
+                    </ul>
+                </div>
+                <div class="image-box">
+                    <img src="" alt="Schéma MCD" class="screenshot-placeholder full-width" data-text="📸 Insérer Capture de ton MCD ou de ta table Client ici">
+                </div>
+            </div>
+        </section>
+
+        <section id="securite" class="section">
+            <div class="section-header">
+                <h2>2. Cybersécurité & Traçabilité <span class="highlight-cyan">(Audit Logs)</span></h2>
+            </div>
+            <div class="content-box">
+                <p>La sécurité et l'auditabilité sont au cœur d'InfoTools. Pour répondre aux exigences des entreprises, un système d'<strong>Audit Logs silencieux</strong> a été développé. Chaque modification (ajout, édition, suppression) sur une fiche client génère une trace indélébile en base de données.</p>
+                <p>Afin de ne pas surcharger le schéma relationnel avec des tables d'historique, l'état complet des données (anciennes et nouvelles valeurs) est <strong>sérialisé au format JSON</strong> via la bibliothèque <code>System.Text.Json</code>. Le système identifie également la session Windows de l'opérateur pour une traçabilité physique stricte.</p>
+                
+                <div class="code-window mt-20">
+                    <div class="code-header">
+                        <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+                        <span class="filename">Bdd.cs - Extrait du système d'Audit Dynamique</span>
+                    </div>
+                    <pre><code><span class="keyword">public void</span> <span class="method">AjouterLog</span>(<span class="keyword">string</span> action, <span class="keyword">string</span> table, <span class="keyword">object</span> ancienObjet, <span class="keyword">object</span> nouvelObjet)
+{
+    <span class="comment">// Traçabilité de l'utilisateur ayant passé l'écran de Login</span>
+    <span class="keyword">string</span> userLogin = Bdd.UtilisateurConnecte; 
+    
+    <span class="comment">// Sérialisation dynamique des objets en texte JSON</span>
+    <span class="keyword">string</span> jsonOld = ancienObjet != <span class="keyword">null</span> ? JsonSerializer.<span class="method">Serialize</span>(ancienObjet) : <span class="string">"null"</span>;
+    <span class="keyword">string</span> jsonNew = nouvelObjet != <span class="keyword">null</span> ? JsonSerializer.<span class="method">Serialize</span>(nouvelObjet) : <span class="string">"null"</span>;
+
+    <span class="comment">// Insertion sécurisée dans la table centrale d'audit</span>
+    <span class="keyword">string</span> query = <span class="string">"INSERT INTO audit_logs (action_type, table_name, old_value, new_value, changed_by) VALUES (...)"</span>;
+}</code></pre>
+                </div>
+            </div>
+            <img src="" alt="Table Audit Logs" class="screenshot-placeholder full-width mt-20" data-text="📸 Insérer Capture de ta BDD (table audit_logs avec le texte JSON visible) ici">
+        </section>
+
+        <section id="integrite" class="section">
+            <div class="section-header">
+                <h2>3. Intégrité des Flux Financiers <span class="highlight-yellow">(Transactions SQL)</span></h2>
+            </div>
+            <div class="grid-2-cols reverse-mobile">
+                <div class="image-box">
+                    <img src="" alt="Module Facturation" class="screenshot-placeholder full-width" data-text="📸 Insérer Capture de l'écran Facture (Panier) ici">
+                </div>
+                <div class="content-box">
+                    <p>La création d'une facture est un processus critique. Le système doit non seulement générer le document comptable, mais aussi déduire instantanément les quantités achetées du stock de produits.</p>
+                    <p>Pour prévenir toute corruption de la base de données (par exemple, si le logiciel plante entre la facturation et la mise à jour des stocks), l'application implémente l'<strong>atomicité via MySqlTransaction</strong>.</p>
+                    
+                    <div class="code-window mt-20">
+                        <div class="code-header">
+                            <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+                            <span class="filename">Bdd.cs - Méthode AjouterFacture()</span>
+                        </div>
+                        <pre><code><span class="keyword">using</span> (MySqlTransaction transaction = connection.<span class="method">BeginTransaction</span>())
+{
+    <span class="keyword">try</span>
+    {
+        <span class="comment">// 1. Insertion de l'entête de facture</span>
+        <span class="comment">// 2. Insertion des lignes (Panier)</span>
+        <span class="comment">// 3. Exécution de l'UPDATE pour décrémenter les stocks</span>
+        
+        <span class="comment">// Validation définitive si et seulement si tout réussit</span>
+        transaction.<span class="method">Commit</span>(); 
+    }
+    <span class="keyword">catch</span> (Exception ex)
+    {
+        <span class="comment">// Annulation totale en cas de crash : les stocks restent intacts</span>
+        transaction.<span class="method">Rollback</span>(); 
+        <span class="keyword">throw new</span> <span class="method">Exception</span>(<span class="string">"Erreur critique, transaction annulée."</span>);
+    }
+}</code></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="interface" class="section">
+            <div class="section-header">
+                <h2>4. Interface et Aide à la Décision</h2>
+            </div>
+            <p class="text-center">L'IHM en WPF a été pensée pour offrir une expérience utilisateur fluide tout en fournissant des indicateurs clés aux décideurs de l'entreprise.</p>
+            
+            <div class="grid-2-cols mt-20">
+                <div class="content-box">
+                    <ul>
+                        <li>📊 <strong>Dashboard Dynamique :</strong> Intégration de <code>LiveCharts</code> pour générer des graphiques de suivi (évolution des rendez-vous, état des stocks critiques).</li>
+                        <li>🗓️ <strong>Agenda Métier :</strong> Interface visuelle avec des blocs couleurs pour gérer l'emploi du temps, avec vérification SQL des créneaux libres.</li>
+                        <li>📄 <strong>Restitution des données :</strong> Module d'exportation de statistiques au format PDF utilisant la bibliothèque <code>iTextSharp</code>.</li>
+                    </ul>
+                </div>
+                <div class="image-box">
+                    <img src="" alt="Dashboard LiveCharts" class="screenshot-placeholder full-width" data-text="📸 Insérer Capture du Dashboard LiveCharts ou du PDF généré ici">
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <div class="container">
+            <p><strong>Maxence Pereira</strong> | Portfolio Technique E6</p>
+            <p class="text-muted">BTS SIO Option SLAM - Lycée Mathias - Session 2026</p>
+        </div>
+    </footer>
+
+</body>
+</html>
